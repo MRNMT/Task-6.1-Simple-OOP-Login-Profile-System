@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - OOP Authentication System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .profile-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-info {
+            margin-bottom: 1rem;
+        }
+
+        .profile-info p {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status.logged-in {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.logged-out {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .message {
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .error {
+            background-color: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .links a {
+            color: #4facfe;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>User Profile</h1>
+        
+        <div id="error-message" class="message error" style="display: none;"></div>
+
+        <div class="profile-card">
+            <div class="profile-info">
+                <p><span class="info-label">Username:</span> <span id="profile-username">Loading...</span></p>
+                <p><span class="info-label">Email:</span> <span id="profile-email">Loading...</span></p>
+                <p><span class="info-label">Account Created:</span> <span id="profile-created">Loading...</span></p>
+                <p><span class="info-label">Status:</span> 
+                </p>
+            </div>
+        </div>
+
+        <button id="logout-btn">Sign Out</button>
+
+       
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        async function loadProfile() {
+            try {
+                const savedUser = localStorage.getItem('currentUser');
+                if (!savedUser) {
+                    throw new Error('No user logged in');
+                }
+                
+                const user = JSON.parse(savedUser);
+                const profile = await getProfile(user.id);
+                
+                document.getElementById('profile-username').textContent = profile.username;
+                document.getElementById('profile-email').textContent = profile.email;
+                
+                // Format creation date
+                const createdDate = new Date(profile.createdAt);
+                document.getElementById('profile-created').textContent = createdDate.toLocaleDateString();
+                
+                // Update status
+                const statusElement = document.querySelector('.info-label').nextElementSibling;
+                if (statusElement) {
+                    statusElement.textContent = profile.loggedIn ? 'Logged In' : 'Logged Out';
+                    statusElement.className = 'status ' + (profile.loggedIn ? 'logged-in' : 'logged-out');
+                }
+                
+            } catch (error) {
+                showError(error.message);
+                setTimeout(() => {
+                    redirectTo('index.html');
+                }, 2000);
+            }
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', async function() {
+            try {
+                await logout();
+                showSuccess('Logged out successfully! Redirecting...');
+                setTimeout(() => {
+                    redirectTo('index.html');
+                }, 1000);
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+
+        // Load profile on page load
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
